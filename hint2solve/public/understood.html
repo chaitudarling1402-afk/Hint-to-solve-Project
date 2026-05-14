@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interactive Coding Guide</title>
+
+<!-- Google Font -->
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600&display=swap" rel="stylesheet">
+
+<!-- Bootstrap CSS (optional, for consistent buttons) -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background: linear-gradient(to-br, #f0f0ff, #e0f7ff);
+  margin: 0;
+  padding: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+
+.container {
+  max-width: 500px; /* Smaller width */
+  margin: 40px auto;
+  background: white;
+  border-radius: 1rem;
+  padding: 2rem; /* Slightly smaller padding */
+  box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+}
+
+h2 {
+  font-family: 'Segoe UI', sans-serif;
+  font-weight: 600;
+  font-size: 1.8rem;
+  color: #6a11cb;
+  text-align: center;
+  margin-bottom: 1.2rem;
+}
+
+textarea, input {
+  width: 100%;
+  padding: 10px;
+  margin-top: 5px;
+  margin-bottom: 15px;
+  border-radius: 0.8rem;
+  border: 1px solid #ddd;
+  font-size: 0.95rem;
+}
+
+textarea:focus, input:focus {
+  outline: none;
+  border-color: #6a11cb;
+  box-shadow: 0 0 0 0.15rem rgba(106,17,203,0.25);
+}
+
+button {
+  border: none;
+  border-radius: 0.8rem;
+  padding: 10px 15px;
+  font-weight: 600;
+  cursor: pointer;
+  margin: 5px 0;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #6a11cb, #2575fc);
+  color: white;
+  width: 100%;
+  font-size: 1rem;
+  box-shadow: 0 4px 12px rgba(106,17,203,0.4);
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(106,17,203,0.5);
+}
+
+.btn-secondary {
+  background: #2196F3;
+  color: white;
+  width: 100%;
+  margin-top: 5px;
+}
+
+.btn-warning {
+  background: #FF9800;
+  color: white;
+}
+
+pre {
+  background: #eee;
+  padding: 12px;
+  border-radius: 0.8rem;
+  white-space: pre-wrap;
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <h2>👣 Interactive Coding Guide</h2>
+
+  <label>Paste your coding question:</label>
+  <textarea id="questionInput" rows="4" placeholder="Enter your coding question here..."></textarea>
+  <br>
+  <button class="btn-primary" onclick="startGuide()">Start Guide</button>
+
+  <hr class="my-4 border-gray-300">
+  <div id="guide"></div>
+</div>
+
+<script>
+let steps = [];
+let currentStep = 0;
+let explanationLines = [];
+
+async function startGuide() {
+  const question = document.getElementById("questionInput").value.trim();
+  if (!question) return alert("⚠ Please enter a question!");
+  const guideDiv = document.getElementById("guide");
+  guideDiv.innerHTML = "<p>⏳ Generating steps...</p>";
+
+  try {
+    const res = await fetch("/api/generate-steps", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question })
+    });
+    const data = await res.json();
+    if (!data.steps || data.steps.length === 0) {
+      guideDiv.innerHTML = "<p>❌ Error: No steps returned from server.</p>";
+      return;
+    }
+    steps = data.steps;
+    currentStep = 0;
+    showStep();
+  } catch (err) {
+    console.error(err);
+    guideDiv.innerHTML = "<p>❌ Failed to generate steps.</p>";
+  }
+}
+
+function showStep() {
+  const guideDiv = document.getElementById("guide");
+  guideDiv.innerHTML = "";
+  if (currentStep >= steps.length) {
+    guideDiv.innerHTML = "<p>✅ You’ve completed the guide!</p>";
+    return;
+  }
+  const step = steps[currentStep];
+  const stepDiv = document.createElement("div");
+  stepDiv.className = "step mb-4";
+
+  switch(step.type) {
+    case "intro":
+      stepDiv.innerHTML = `<h3 class="text-purple-700 font-semibold mb-2">🟢 Step ${currentStep + 1}: Problem Introduction</h3>
+                           <p>${step.content}</p>`;
+      const introBtn = document.createElement("button");
+      introBtn.className = "btn-primary";
+      introBtn.textContent = "Start Thinking";
+      introBtn.addEventListener("click", nextStep);
+      stepDiv.appendChild(introBtn);
+      break;
+    case "quiz":
+      stepDiv.innerHTML = `<h3 class="text-yellow-600 font-semibold mb-2">🟡 Step ${currentStep + 1}: Concept Quiz</h3>
+                           <p>${step.question}</p>`;
+      step.options.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.className = "btn-secondary";
+        btn.textContent = opt;
+        btn.addEventListener("click", () => checkQuiz(opt, step.answer, step.explanation || ""));
+        stepDiv.appendChild(btn);
+      });
+      break;
+    case "hint":
+      stepDiv.innerHTML = `<h3 class="text-orange-600 font-semibold mb-2">🟠 Step ${currentStep + 1}: Hint</h3>
+                           <p>${step.content}</p>`;
+      const gotItBtn = document.createElement("button");
+      gotItBtn.className = "btn-primary";
+      gotItBtn.textContent = "Got it";
+      gotItBtn.addEventListener("click", nextStep);
+      const stillConfusedBtn = document.createElement("button");
+      stillConfusedBtn.className = "btn-warning";
+      stillConfusedBtn.textContent = "Still Confused";
+      stillConfusedBtn.addEventListener("click", () => showFollowup(step.followup || ""));
+      stepDiv.appendChild(gotItBtn);
+      stepDiv.appendChild(stillConfusedBtn);
+      break;
+    case "codeFill":
+      stepDiv.innerHTML = `<h3 class="text-blue-700 font-semibold mb-2">🔵 Step ${currentStep + 1}: Guided Code Building</h3>
+                           <pre>${step.snippet}</pre>`;
+      const input = document.createElement("input");
+      input.id = "fillInput";
+      input.placeholder = "Fill in the blank(s)";
+      stepDiv.appendChild(input);
+      const submitBtn = document.createElement("button");
+      submitBtn.className = "btn-primary";
+      submitBtn.textContent = "Submit";
+      submitBtn.addEventListener("click", () => checkFill(step.answer));
+      stepDiv.appendChild(submitBtn);
+      break;
+    case "codeReveal":
+      stepDiv.innerHTML = `<h3 class="text-purple-700 font-semibold mb-2">🟣 Step ${currentStep + 1}: Code Reveal + Explanation</h3>
+                           <pre>${step.code}</pre>`;
+      explanationLines = [...step.explanation];
+      const explainBtn = document.createElement("button");
+      explainBtn.className = "btn-primary";
+      explainBtn.textContent = "Next Line";
+      explainBtn.addEventListener("click", showExplanation);
+      stepDiv.appendChild(explainBtn);
+      break;
+    case "practice":
+      stepDiv.innerHTML = `<h3 class="text-red-600 font-semibold mb-2">🔴 Step ${currentStep + 1}: Practice Variation</h3>
+                           <p>${step.content}</p>`;
+      const doneBtn = document.createElement("button");
+      doneBtn.className = "btn-primary";
+      doneBtn.textContent = "Done";
+      doneBtn.addEventListener("click", nextStep);
+      stepDiv.appendChild(doneBtn);
+      break;
+    default:
+      stepDiv.innerHTML = "<p>❌ Unknown step type.</p>";
+  }
+  guideDiv.appendChild(stepDiv);
+}
+
+function nextStep() { currentStep++; showStep(); }
+function checkQuiz(selected, answer, explanation) {
+  if(selected.trim() === answer.trim()) { alert("✅ Correct! " + explanation); nextStep(); }
+  else alert("❌ Wrong! Try again.");
+}
+function showFollowup(text) { if(text) alert("💡 Extra hint: " + text); }
+function checkFill(correct) {
+  const userAns = document.getElementById("fillInput").value.trim();
+  if(userAns === correct.trim()) { alert("✅ Correct!"); nextStep(); }
+  else alert("❌ Wrong, try again!");
+}
+function showExplanation() {
+  if(explanationLines.length === 0) { nextStep(); return; }
+  alert("📖 " + explanationLines.shift());
+}
+</script>
+</body>
+</html>

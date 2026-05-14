@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sign Up - Hint 2 Solve</title>
+
+<!-- Google Font -->
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600&display=swap" rel="stylesheet">
+
+<!-- Tailwind CSS (as in Projects page) -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+<style>
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background: linear-gradient(to-br, #f0f0ff, #e0f7ff);
+  margin: 0;
+  padding: 0;
+}
+
+/* Navbar same as projects */
+nav {
+  background: linear-gradient(to right, #6a11cb, #2575fc);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+}
+
+.navbar-brand {
+  font-family: 'Segeo UI', sans-serif;
+  font-weight: 700;
+  color: white !important;
+  display: flex;
+  align-items: center;
+  font-size: 1.5rem;
+}
+
+.navbar-brand img {
+  height: 40px;
+  margin-right: 10px;
+  border-radius: 50%;
+  box-shadow: 0 0 5px rgba(255,255,255,0.5);
+}
+
+/* Signup Card */
+.signup-container {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding-top: 60px; /* navbar space */
+}
+
+.signup-card {
+  background-color: white;
+  border-radius: 1.5rem;
+  padding: 3rem 2rem;
+  width: 100%;
+  max-width: 500px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.signup-card:hover {
+  transform: scale(1.02);
+  box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+}
+
+.signup-card h2 {
+  font-family: 'Segoe UI', sans-serif;
+  font-size: 2rem;
+  font-weight: 600;
+  color: #6a11cb;
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.form-control {
+  border-radius: 1rem;
+  border: 1px solid #ddd;
+  padding: 12px;
+  margin-bottom: 1.5rem;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.form-control:focus {
+  border-color: #6a11cb;
+  box-shadow: 0 0 0 0.2rem rgba(106,17,203,0.25);
+  outline: none;
+}
+
+/* Signup button */
+.btn-signup {
+  background: linear-gradient(135deg, #6a11cb, #2575fc);
+  color: white;
+  border: none;
+  border-radius: 1.5rem;
+  padding: 12px 0;
+  width: 100%;
+  font-weight: 700;
+  font-size: 18px;
+  cursor: pointer;
+  box-shadow: 0 5px 15px rgba(106,17,203,0.4);
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.btn-signup:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 25px rgba(106,17,203,0.5);
+}
+
+/* Form text */
+.form-text {
+  text-align: center;
+  margin-top: 15px;
+}
+
+.form-text a {
+  color: #2575fc;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.form-text a:hover {
+  text-decoration: underline;
+}
+</style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="p-4 fixed w-full z-50">
+  <div class="container mx-auto flex justify-between items-center">
+    <a href="new.html" class="navbar-brand">
+      <img src="logopic.jpg" alt="Logo">
+      HINT 2 SOLVE
+    </a>
+    <ul class="flex space-x-6 text-lg text-white">
+      <li><a href="loginpage.html" class="hover:underline">Login</a></li>
+      <li><a href="new.html" class="hover:underline">Home</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- Signup Card -->
+<div class="signup-container">
+  <div class="signup-card">
+    <h2>Create Account</h2>
+    <form id="signupForm">
+      <input type="text" class="form-control" id="name" placeholder="Full Name" required>
+      <input type="email" class="form-control" id="email" placeholder="Email Address" required>
+      <input type="password" class="form-control" id="password" placeholder="Password" required>
+      <input type="password" class="form-control" id="confirmPassword" placeholder="Confirm Password" required>
+      <button type="submit" class="btn-signup">Register</button>
+      <div class="form-text">
+        Already have an account? <a href="loginpage.html">Login here</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Firebase SDKs -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-app.js";
+  import { getAuth, createUserWithEmailAndPassword, updateProfile } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-auth.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDuMUiouBu7BDRHVsfIX7gbxI-L_TL2rSU",
+    authDomain: "hint-2-solve-5ecf8.firebaseapp.com",
+    projectId: "hint-2-solve-5ecf8",
+    storageBucket: "hint-2-solve-5ecf8.firebasestorage.app",
+    messagingSenderId: "787174331535",
+    appId: "1:787174331535:web:baabd19e5fa2de6917ccfa",
+    measurementId: "G-LB390GC1TC"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+
+  const signupForm = document.getElementById("signupForm");
+
+  signupForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = document.getElementById("name").value.trim();
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+    const confirmPassword = document.getElementById("confirmPassword").value;
+
+    if(password !== confirmPassword) {
+      alert("Passwords do not match!");
+      return;
+    }
+
+    createUserWithEmailAndPassword(auth, email, password)
+      .then((userCredential) => updateProfile(userCredential.user, { displayName: name }))
+      .then(() => { window.location.href = "account.html"; })
+      .catch((error) => { alert(error.message); });
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login - Hint 2 Solve</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to-br, #f0f0ff, #e0f7ff);
+    }
+    .login-container {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding-top: 60px;
+    }
+    .login-card {
+      position: relative;
+      background-color: white;
+      border-radius: 1rem;
+      padding: 2.5rem;
+      max-width: 400px;
+      width: 100%;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+      overflow: hidden;
+      transition: transform 0.5s;
+    }
+    .login-card:hover {
+      transform: scale(1.02);
+    }
+    .login-card h2 {
+      font-family: 'Segoe UI', sans-serif;
+      font-size: 2rem;
+      font-weight: 600;
+      color: #6a11cb;
+      margin-bottom: 1.5rem;
+      text-align: center;
+    }
+    .login-card input {
+      border-radius: 0.75rem;
+      border: 1px solid #ddd;
+      padding: 0.5rem 1rem;
+      width: 100%;
+      margin-bottom: 1rem;
+      transition: border-color 0.3s;
+    }
+    .login-card input:focus {
+      border-color: #6a11cb;
+      outline: none;
+      box-shadow: 0 0 0 0.2rem rgba(106, 17, 203, 0.25);
+    }
+    .btn-login {
+      display: inline-block;
+      background: linear-gradient(135deg, #6a11cb, #2575fc);
+      color: white;
+      font-weight: 600;
+      padding: 0.75rem;
+      width: 100%;
+      border-radius: 1.5rem;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .btn-login:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 15px rgba(37, 117, 252, 0.3);
+    }
+    #error-message {
+      color: red;
+      font-size: 14px;
+      text-align: center;
+      margin-bottom: 1rem;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="bg-gradient-to-r from-purple-500 to-blue-500 text-white p-4 shadow-md fixed w-full z-50">
+    <div class="container mx-auto flex justify-between items-center">
+      <a href="new.html" class="flex items-center space-x-2">
+        <img src="logopic.jpg" alt="Logo" class="h-10 rounded-full shadow-md">
+        <span class="text-2xl font-bold tracking-wide">HINT 2 SOLVE</span>
+      </a>
+      <ul class="flex space-x-6 text-lg">
+        <li><a href="new.html" class="hover:underline">Home</a></li>
+        <li><a href="project.html" class="underline">Projects</a></li>
+        <li><a href="about.html" class="hover:underline">About</a></li>
+        <li><a href="contact.html" class="hover:underline">Contact</a></li>
+        <li><a href="account.html" class="hover:underline">Account</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Login Card -->
+  <div class="login-container">
+    <div class="login-card">
+      <h2>Login</h2>
+      <form id="loginForm">
+        <input type="email" id="email" placeholder="Enter your email" required>
+        <input type="password" id="password" placeholder="Enter your password" required>
+        <button type="submit" class="btn-login">Login</button>
+
+        <!-- Loading Spinner -->
+        <div id="loading" class="hidden text-center my-2">
+          <svg class="animate-spin h-6 w-6 text-purple-600 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+          </svg>
+        </div>
+
+        <div id="error-message"></div>
+        <p class="text-center mt-4 text-gray-600">Don’t have an account? <a href="signup.html" class="text-purple-700 font-semibold hover:underline">Sign up here</a></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Firebase Auth -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDuMUiouBu7BDRHVsfIX7gbxI-L_TL2rSU",
+      authDomain: "hint-2-solve-5ecf8.firebaseapp.com",
+      projectId: "hint-2-solve-5ecf8",
+      storageBucket: "hint-2-solve-5ecf8.firebasestorage.app",
+      messagingSenderId: "787174331535",
+      appId: "1:787174331535:web:baabd19e5fa2de6917ccfa",
+      measurementId: "G-LB390GC1TC"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    const errorMsg = document.getElementById("error-message");
+    const loading = document.getElementById("loading");
+
+    document.getElementById("loginForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      errorMsg.style.display = "none";
+
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value.trim();
+
+      // Show loading
+      loading.classList.remove("hidden");
+
+      signInWithEmailAndPassword(auth, email, password)
+        .then(() => {
+          window.location.href = "new.html"; // redirect to home
+        })
+        .catch((error) => {
+          errorMsg.textContent = error.message.replace("Firebase: ", "");
+          errorMsg.style.display = "block";
+        })
+        .finally(() => {
+          // Hide loading
+          loading.classList.add("hidden");
+        });
+    });
+  </script>
+</body>
+</html>
